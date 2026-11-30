@@ -12,7 +12,6 @@ This module does NOT import pygame nor game.py. It only knows moves
 
 Contents
     HistoryList / Node   Singly linked list with the player's history.
-    PatternAnalyzer      Frequencies and transitions (single pass, O(n)).
     ev_* functions       Pattern detectors: each one TRAVERSES the list and
                          returns how many times each move followed a context.
     HybridEngine         "Final" engine: detectors + learned reliability +
