@@ -251,9 +251,9 @@ class HybridEngine:
        the player's next move (Laplace-smoothed counts).
     2. Each detector has a TRUST in [0, 1] learned from how often it guessed
        the player's real moves: trust = max(0, (rel - 1/3) / (2/3)) with
-       rel = (hits + 1) / (trials + 2). A detector that is no better than
-       chance (1/3) has trust 0, so against a random player every detector
-       is ignored and the AI plays uniformly (it cannot be exploited).
+       rel = (hits + 1) / (trials + 3). The neutral prior starts at chance,
+       so detectors have zero trust until evidence supports them. A detector
+       that is no better than chance (1/3) has trust 0 and is ignored.
     3. weight(m) = (BASE + sum_d trust_d * p_d(m)) ** SHARPNESS
     4. The predicted move is SAMPLED from those weights (roulette wheel);
        the AI plays the counter of the sample. Strong patterns make the
@@ -267,11 +267,11 @@ class HybridEngine:
 
     # Tuned with experiments/simulate.py: SHARPNESS 3 exploits patterns much
     # better than 2 (e.g. win-stay/lose-shift 85% -> 95%) while a random
-    # player still gets exactly the uniform ~33% (trust is 0 there).
+    # player is not assumed predictable before evidence supports a detector.
     BASE_WEIGHT = 0.05
     SHARPNESS = 3.0
     PRIOR_HITS = 1.0
-    PRIOR_TRIALS = 2.0
+    PRIOR_TRIALS = 3.0
 
     MIN_THRESHOLD = 3
 
@@ -376,10 +376,10 @@ class OpponentModel:
     """History (linked list) and engine that belong to ONE human player."""
 
     def __init__(self, history: Optional[HistoryList] = None,
-                 engine: Optional[AIEngine2] = None,
+                 engine: Optional[HybridEngine] = None,
                  max_history: Optional[int] = 200):
         self.history = history if history is not None else HistoryList(max_size=max_history)
-        self.engine = engine if engine is not None else AIEngine2()
+        self.engine = engine if engine is not None else HybridEngine()
 
     def to_dict(self) -> dict:
         self.engine.observe(self.history)      # score the last pending round
@@ -389,7 +389,7 @@ class OpponentModel:
     def from_dict(cls, data: dict, max_history: Optional[int] = 200,
                   rng=None) -> "OpponentModel":
         history = HistoryList.from_pairs(data.get("history", []), max_size=max_history)
-        engine = AIEngine2(rng)
+        engine = HybridEngine(rng)
         engine.load_dict(data.get("engine", {}))
         return cls(history, engine, max_history)
 
@@ -432,8 +432,12 @@ class ProfileStore:
                 data = json.load(f)
         except (OSError, ValueError):
             return                                  # missing or corrupt file
+        if not isinstance(data, dict):
+            return
         for name, d in data.items():
+            if not isinstance(name, str) or not isinstance(d, dict):
+                continue
             try:
                 self.profiles[name] = OpponentModel.from_dict(d, self.max_history)
-            except (ValueError, TypeError, KeyError):
+            except (ValueError, TypeError, KeyError, AttributeError):
                 continue                            # skip a corrupt profile

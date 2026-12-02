@@ -13,9 +13,16 @@ main.py -- Entry point: wires the stored player profile, the game and the UI.
 
 import argparse
 import os
+import sys
 
 from game import AIPlayer
 from opponent_2 import ProfileStore
+
+SRC_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = os.path.dirname(SRC_DIR)
+for module_dir in (SRC_DIR, PROJECT_ROOT):
+    if module_dir not in sys.path:
+        sys.path.insert(0, module_dir)
 
 DATA_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                          "data", "profiles.json")
@@ -35,7 +42,7 @@ def main(argv=None):
     except ImportError:
         print("Falta Pygame. Instálalo con: python -m pip install -r requirements.txt")
         return 1
-    from ui import PygameInterface
+    from frontend.ui import PygameInterface
 
     store = ProfileStore(None if args.no_save else DATA_FILE)
     model = store.get(args.player)                    # history + engine of THIS player
