@@ -6,7 +6,7 @@ Students: Rodriguez Duarte Irene Santiago, Lozano Nieto David Alejandro,
 
 experiments/simulate.py -- Reproducible experiments for "Results and Testing".
 
-    python experiments/simulate.py            # prints and writes results/simulation_results.md
+    python experiments/simulate.py            # prints and writes experiments/results.md
 
 1. AI vs simulated players: baseline engine (v1) vs hybrid engine.
 2. Learning across best-of-five matches (one AIPlayer shared by all matches).
@@ -137,7 +137,7 @@ def main():
         cost_table(),
         "",
     ])
-    out = os.path.join(ROOT, "results", "simulation_results.md")
+    out = os.path.join(ROOT, "experiments", "results.md")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         f.write(text)

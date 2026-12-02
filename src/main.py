@@ -29,8 +29,8 @@ DATA_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file_
 
 
 def parse_args(argv=None):
-    parser = argparse.ArgumentParser(description="Piedra, Papel o Tijera contra una IA que aprende")
-    parser.add_argument("--player", default="Jugador", help="nombre del jugador (perfil de aprendizaje)")
+    parser = argparse.ArgumentParser(description="Rock, Paper, Scissors against an AI that learns")
+    parser.add_argument("--player", default="Player", help="player name (learning profile)")
     parser.add_argument("--no-save", action="store_true", help="no guardar el aprendizaje en disco")
     return parser.parse_args(argv)
 
@@ -40,7 +40,7 @@ def main(argv=None):
     try:
         import pygame  # noqa: F401
     except ImportError:
-        print("Falta Pygame. Instálalo con: python -m pip install -r requirements.txt")
+        print("Pygame is missing. Install it with: python -m pip install -r requirements.txt")
         return 1
     from frontend.ui import PygameInterface
 

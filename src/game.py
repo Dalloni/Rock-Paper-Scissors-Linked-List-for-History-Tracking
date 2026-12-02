@@ -18,7 +18,7 @@ from opponent_2 import HybridEngine
 
 @dataclass
 class Player:
-    name: str = "Jugador"
+    name: str = "Player"
 
 
 class AIPlayer:
@@ -31,7 +31,7 @@ class AIPlayer:
     DEFAULT_MAX_HISTORY = 200
 
     def __init__(self, engine=None, history: Optional[HistoryList] = None):
-        self.name = "IA"
+        self.name = "AI"
         self.history = history if history is not None else HistoryList(self.DEFAULT_MAX_HISTORY)
         self.engine = engine if engine is not None else HybridEngine()
 
@@ -52,7 +52,7 @@ class Round:
     @staticmethod
     def resolve(player_move, ai_move):
         if player_move not in MOVES or ai_move not in MOVES:
-            raise ValueError("Movimiento no válido")
+            raise ValueError("Invalid move")
         if player_move == ai_move:
             return "TIE"
         return "PLAYER_WON" if COUNTER[ai_move] == player_move else "AI_WON"
@@ -81,9 +81,9 @@ class Match:
 
     def play_round(self, player_move):
         if self.finished:
-            raise RuntimeError("La partida ya terminó")
+            raise RuntimeError("The match is already over")
         if player_move not in MOVES:
-            raise ValueError("Movimiento no válido")
+            raise ValueError("Invalid move")
         # The AI ONLY sees previous rounds, never the current move.
         ai_move = self.ai.engine.choose_move(self.ai.history)
         result = Round.resolve(player_move, ai_move)

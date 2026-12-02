@@ -36,18 +36,19 @@ previous rounds; it never sees the current move.
 ```
 main.py            Entry point (python main.py); delegates to src/main.py
 src/
-main.py          Connects saved profiles, the game, and the interface
-game.py          Rules, Player, AIPlayer, Round, and Match (best-of-five)
-opponent_1.py    Linked list (Node/HistoryList), PatternAnalyzer, and base engine AIEngine (v1)
-opponent_2.py    Hybrid engine (HybridEngine): detectors, learned confidence, profiles
-ui.py            Pygame interface (menu, instructions, gameplay, results, end screen)
-tests.py         Unit tests and simulations (does not require Pygame)
+  main.py          Connects saved profiles, the game, and the interface
+  game.py          Rules, Player, AIPlayer, Round, and Match (best-of-five)
+  opponent_1.py    Linked list (Node/HistoryList), PatternAnalyzer, and base engine AIEngine (v1)
+  opponent_2.py    Hybrid engine (HybridEngine): detectors, learned confidence, profiles
+  tests.py         Unit tests and simulations (does not require Pygame)
+frontend/
+  ui.py            Pygame interface (menu, instructions, gameplay, results, end screen)
 experiments/
-simulate.py      Reproducible experiments -> results/simulation_results.md
+  simulate.py      Reproducible experiments -> experiments/results.md
+  results.md       Output of the last simulation run
 docs/
-ALGORITHM.md     Pseudocode, complexity, and design rationale
-results/           Test and simulation outputs
-data/              Saved profiles (profiles.json, ignored by Git)
+  ALGORITHM.md     Pseudocode, complexity, and design rationale
+data/              Saved profiles (profiles.json, created at runtime, ignored by Git)
 ```
 
 `opponent_1.py` and `opponent_2.py` do not import Pygame or `game.py`, nor do they depend on each other; they are tested independently. Each includes its own copy of the linked list and constants; `tests.py` verifies that both copies behave identically.
@@ -70,7 +71,7 @@ A "best-of-five" match provides very little data, so the history is preserved be
 ```sh
 python src/tests.py
 python -m unittest discover -s src -p tests.py -v
-python experiments/simulate.py        # regenerates results/simulation_results.md
+python experiments/simulate.py        # regenerates experiments/results.md
 ```
 
 Tests cover linked lists, game rules, best-of-five logic, detectors, the game engine, data persistence, and simulations against players with known behaviors (using fixed seeds). Summary (AI win rates, 200 rounds, averaged over 20 seeds):
@@ -85,6 +86,7 @@ Tests cover linked lists, game rules, best-of-five logic, detectors, the game en
 
 Against a random player, ~33% is the expected outcome; no algorithm outperforms this.
 These are simulated players; against real people, the results will be lower.
+Full details in [`experiments/results.md`](experiments/results.md).
 
 ## License
 

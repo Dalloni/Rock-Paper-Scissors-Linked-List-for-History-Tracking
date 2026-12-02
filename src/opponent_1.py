@@ -44,7 +44,7 @@ class HistoryList:
 
     def insert(self, value: str, result: str) -> None:
         if value not in MOVES or result not in RESULTS:
-            raise ValueError("Movimiento o resultado no válido")
+            raise ValueError("Invalid move or result")
         node = Node(value, result)
         if self.tail is None:
             self.head = node
@@ -153,7 +153,7 @@ class AIEngine:
         """Roulette wheel. O(1) for 3 moves."""
         total = sum(weights.values())
         if total <= 0 or any(w < 0 for w in weights.values()):
-            raise ValueError("Los pesos deben ser no negativos y sumar más de cero")
+            raise ValueError("Weights must be non-negative and sum to more than zero")
         target = self.rng.random() * total
         accumulated = 0.0
         for move, weight in weights.items():

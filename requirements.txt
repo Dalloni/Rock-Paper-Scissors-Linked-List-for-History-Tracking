@@ -1,5 +1,2 @@
-"""
-A file containing the dependencies and versions of the libraries required to run the project, including the Pygame configuration tailored to the specific version of Python being used.
-"""
 pygame-ce>=2.5.7; python_version >= "3.13"
 pygame>=2.5.2,<3; python_version < "3.13"

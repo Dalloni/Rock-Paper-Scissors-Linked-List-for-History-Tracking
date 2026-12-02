@@ -6,7 +6,7 @@ This document feeds the "Data Structure and Algorithm Description", "Design
 Decisions" and "Results and Testing" sections of the technical report. The
 code is in `src/opponent_1.py` (linked list + baseline engine) and `src/opponent_2.py`
 (hybrid engine + profiles); the numbers come from `experiments/simulate.py`
-(see `results/simulation_results.md`).
+(see `experiments/results.md`).
 
 ## 1. Decision pipeline
 
@@ -84,7 +84,7 @@ is not read as certainty.
 ## 4. Learned trust and weighted randomization
 
 ```
-FUNCTION trust(d):             rel <- (hits[d] + 1) / (trials[d] + 2)
+FUNCTION trust(d):             rel <- (hits[d] + 1) / (trials[d] + 3)
                                RETURN max(0, (rel - 1/3) / (2/3))     # chance level -> 0
 
 FUNCTION observe(history):     # at the start of each decision
@@ -141,8 +141,8 @@ the number of detectors.
 | Save/load one profile | O(n) | O(n) |
 | History storage | | O(n), bounded by `max_size` |
 
-Measured cost per decision (`results/simulation_results.md`, section 4):
-0.05 ms at n = 50, 0.17 ms at n = 200, 0.78 ms at n = 1000 — linear growth,
+Measured cost per decision (`experiments/results.md`, section 4):
+0.04 ms at n = 50, 0.13 ms at n = 200, 0.62 ms at n = 1000 — linear growth,
 and far below one frame (16 ms). Because `n ≤ 200`, the cost is effectively
 constant in the game.
 

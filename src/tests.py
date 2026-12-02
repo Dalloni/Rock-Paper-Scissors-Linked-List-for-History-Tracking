@@ -13,8 +13,12 @@ statistical simulations against players with known behavior. No Pygame needed.
 
 import os
 import random
+import sys
 import tempfile
 import unittest
+
+# `frontend/` lives in the project root; append (not insert) so src/main.py wins over the root main.py.
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from game import AIPlayer, Match, Round
 from opponent_1 import COUNTER, IDX, MOVES, AIEngine, HistoryList, PatternAnalyzer
@@ -128,7 +132,7 @@ def match_wins_by_index(player_cls, engine_cls, matches=10, seed=0):
             move = player.next_move(last, res)
             r = m.play_round(move)
             last, res = move, r.result
-        out.append(m.winner == "IA")
+        out.append(m.winner == "AI")
     return out
 
 
@@ -218,7 +222,7 @@ class RulesTests(unittest.TestCase):
         self.assertFalse(m.finished)
         m.play_round("PAPER")
         self.assertTrue(m.finished)
-        self.assertEqual(m.winner, "Jugador")
+        self.assertEqual(m.winner, "Player")
         self.assertEqual(engine.seen_lengths, list(range(6)))   # AI never sees the current move
         with self.assertRaises(RuntimeError):
             m.play_round("ROCK")
@@ -227,7 +231,7 @@ class RulesTests(unittest.TestCase):
         m = Match(ai_player=AIPlayer(FixedEngine("PAPER")))
         for _ in range(3):
             m.play_round("ROCK")
-        self.assertEqual(m.winner, "IA")
+        self.assertEqual(m.winner, "AI")
 
     def test_invalid_move_does_not_mutate(self):
         m = Match()
@@ -551,7 +555,7 @@ class TwoModuleContractTests(unittest.TestCase):
                     imported.update(a.name.split(".")[0] for a in node.names)
                 elif isinstance(node, ast.ImportFrom) and node.module:
                     imported.add(node.module.split(".")[0])
-            self.assertFalse(imported & {"pygame", "game", "ui", "main"},
+            self.assertFalse(imported & {"pygame", "game", "frontend", "ui", "main"},
                              "%s imports %s" % (module.__name__, imported))
 
 
@@ -568,12 +572,13 @@ class UISmokeTests(unittest.TestCase):
         self.mock = mock
         self.patcher = mock.patch.dict(sys.modules, {"pygame": mock.MagicMock()})
         self.patcher.start()
-        sys.modules.pop("ui", None)
-        self.ui = importlib.import_module("ui")
+        sys.modules["pygame"].font.SysFont.return_value.size.return_value = (0, 0)
+        sys.modules.pop("frontend.ui", None)
+        self.ui = importlib.import_module("frontend.ui")
 
     def tearDown(self):
         import sys
-        sys.modules.pop("ui", None)
+        sys.modules.pop("frontend.ui", None)
         self.patcher.stop()
 
     def test_every_screen_draws(self):

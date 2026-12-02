@@ -4,7 +4,7 @@ Team 2 - Game: Rock Paper Scissors
 Students: Rodriguez Duarte Irene Santiago, Lozano Nieto David Alejandro,
           Pardo Delgado Luis Manuel
 
-opponent.py -- Opponent logic: data structures + algorithms + decision making.
+opponent_2.py -- Hybrid opponent logic: data structures + algorithms + decision making.
 
 This module does NOT import pygame nor game.py. It only knows moves
 ("ROCK", "PAPER", "SCISSORS") and round results ("PLAYER_WON", "AI_WON",
@@ -66,7 +66,7 @@ class HistoryList:
 
     def insert(self, value: str, result: str) -> None:
         if value not in MOVES or result not in RESULTS:
-            raise ValueError("Movimiento o resultado no válido")
+            raise ValueError("Invalid move or result")
         node = Node(value, result)
         if self.tail is None:
             self.head = node
@@ -276,7 +276,7 @@ class HybridEngine:
     MIN_THRESHOLD = 3
 
     def __init__(self, rng=None, detectors: Optional[Dict[str, Callable]] = None):
-        # Motor independiente: no hereda ni inicializa AIEngine.
+        # Independent engine: does not inherit from or initialize AIEngine.
         self.rng = rng if rng is not None else random.Random()
         self.last_probabilities = dict.fromkeys(MOVES, 1 / 3)
         self.last_prediction = None
@@ -288,10 +288,10 @@ class HybridEngine:
         self._pending_inserted: Optional[int] = None
 
     def weighted_sample(self, weights):
-        #Seleccion ponderada (ruleta), independiente de AIEngine.
+        # Weighted selection (roulette wheel), independent of AIEngine.
         total = sum(weights.values())
         if total <= 0 or any(w < 0 for w in weights.values()):
-            raise ValueError("Los pesos deben ser no negativos y sumar más de cero")
+            raise ValueError("Weights must be non-negative and sum to more than zero")
         target = self.rng.random() * total
         accumulated = 0.0
         for move, weight in weights.items():

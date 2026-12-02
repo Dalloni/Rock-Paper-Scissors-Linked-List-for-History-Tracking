@@ -3,11 +3,11 @@
 import pygame
 
 from game import AIPlayer, Match, Player
+from opponent_1 import MOVES
 
 
 LABELS = {"ROCK": "ROCK", "PAPER": "PAPER", "SCISSORS": "SCISSORS"}
 HANDS = {"ROCK": "✊", "PAPER": "✋", "SCISSORS": "✌"}
-MOVES = ("ROCK", "PAPER", "SCISSORS")
 DETECTOR_LABELS = {
     "frequency": "frequency",
     "after_result": "response to result",
@@ -190,7 +190,7 @@ class PygameInterface:
         self.panel((110, 235, 330, 220), CYAN)
         self.panel((520, 235, 330, 220), PINK)
         self.text("PLAYER", 275, 270, self.small_font, CYAN, True)
-        self.text("IA", 685, 270, self.small_font, PINK, True)
+        self.text("AI", 685, 270, self.small_font, PINK, True)
         self.text(HANDS[r.player_move], 275, 350, self.hand_font, CYAN, True)
         self.text(HANDS[r.ai_move], 685, 350, self.hand_font, PINK, True)
         self.text(LABELS[r.player_move], 275, 415, self.font, TEXT, True)
@@ -205,7 +205,7 @@ class PygameInterface:
         self.button(label, (300, 565, 360, 58), self.next_screen, PINK)
 
     def draw_end(self):
-        won = self.match.player_wins == 3
+        won = self.match.player_wins >= Match.TARGET_WINS
         self.header("YOU WIN!" if won else "MATCH OVER", "LEARNING HISTORY SUMMARY")
         self.scoreboard()
         freq = dict.fromkeys(MOVES, 0)
@@ -217,7 +217,7 @@ class PygameInterface:
             x = 270 + i * 210
             self.text(HANDS[move], x, 337, self.hand_font, CYAN if i != 1 else PINK, True)
             self.text(f"{LABELS[move]}  {freq[move]}", x, 399, self.small_font, TEXT, True)
-        probs = self.ai.engine.last_probabilities
+        probs = getattr(self.ai.engine, "last_probabilities", None) or dict.fromkeys(MOVES, 1 / 3)
         prediction = "   ·   ".join(f"{LABELS[m]} {probs[m]:.0%}" for m in MOVES)
         self.text("AI'S LAST PREDICTION", 480, 474, self.small_font, MUTED, True)
         self.text(prediction, 480, 505, self.body_font, CYAN, True)

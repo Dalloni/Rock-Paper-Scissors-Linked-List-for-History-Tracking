@@ -1,1 +1,1 @@
-"""Interfaz gráfica del juego."""
+"""Graphical interface of the game."""

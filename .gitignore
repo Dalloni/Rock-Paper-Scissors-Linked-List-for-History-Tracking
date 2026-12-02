@@ -1,7 +1,3 @@
-"""
-Git configuration file that specifies the files and directories to be excluded from repository tracking, such as temporary Python files, cache, and local player profile data.
-"""
-
 __pycache__/
 *.py[cod]
 data/profiles.json
