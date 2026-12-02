@@ -1,0 +1,2 @@
+pygame-ce>=2.5.7; python_version >= "3.13"
+pygame>=2.5.2,<3; python_version < "3.13"
