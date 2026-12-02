@@ -85,7 +85,6 @@ Tests cover linked lists, game rules, best-of-five logic, detectors, the game en
 
 Against a random player, ~33% is the expected outcome; no algorithm outperforms this.
 These are simulated players; against real people, the results will be lower.
-Full details in [`results/simulation_results.md`](results/simulation_results.md).
 
 ## License
 
